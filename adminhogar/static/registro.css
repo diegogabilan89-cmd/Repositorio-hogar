@@ -1,0 +1,177 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f5;
+    min-height: 100vh;
+}
+
+.registro-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+}
+
+.registro-card {
+    background: white;
+    width: 100%;
+    max-width: 460px;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo span {
+    font-size: 38px;
+}
+
+.logo h1 {
+    color: #147d50;
+    font-size: 27px;
+}
+
+.logo p {
+    color: #777;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+h2 {
+    text-align: center;
+    color: #263238;
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    color: #333;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd3d8;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #16865b;
+    box-shadow: 0 0 0 2px rgba(22, 134, 91, 0.12);
+}
+
+.password-strength {
+    height: 6px;
+    background: #e5e5e5;
+    border-radius: 5px;
+    margin-top: 9px;
+    overflow: hidden;
+}
+
+#strength-bar {
+    height: 100%;
+    width: 0;
+    background: #16865b;
+    transition: width 0.3s;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 6px;
+    color: #777;
+    font-size: 12px;
+}
+
+.correcto {
+    color: #16865b !important;
+}
+
+.incorrecto {
+    color: #d32f2f !important;
+}
+
+.btn-registro {
+    width: 100%;
+    padding: 13px;
+    background: #16865b;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.btn-registro:hover {
+    background: #106b47;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+    color: #555;
+}
+
+.login-link a {
+    color: #16865b;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.footer {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+.mensaje {
+    padding: 11px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.mensaje.error {
+    background: #ffebee;
+    color: #b71c1c;
+}
+
+.mensaje.success {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+@media (max-width: 480px) {
+    .registro-card {
+        padding: 25px 20px;
+    }
+}
