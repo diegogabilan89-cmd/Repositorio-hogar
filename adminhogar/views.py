@@ -1,5 +1,4 @@
 from django.shortcuts import render, redirect
-
 # Create your views here.
 import re
 from django.contrib import messages
