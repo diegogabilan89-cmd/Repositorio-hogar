@@ -13,19 +13,59 @@
     <main class="login-wrapper">
         <div class="login-card">
 
-            <!-- Identidad visual y logotipo -->
+            <!-- IDENTIDAD VISUAL -->
             <div class="brand">
                 <div class="brand-icon">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
                     </svg>
                 </div>
+
                 <h1 class="brand-title">Sistema de Monitoreo de Energía</h1>
-                <p class="brand-subtitle">Gestión y control de consumo residencial</p>
+                <p class="brand-subtitle">
+                    Gestión y control de consumo residencial
+                </p>
             </div>
 
-            <h2 class="form-title" style="margin-bottom: 0.35rem;">Crear cuenta</h2>
-            <p class="subtitulo" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            {% if registro_completado %}
+
+
+
+            <div class="registro-exitoso">
+
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                    </svg>
+                </div>
+
+                <h2 class="success-title">
+                    ¡Registro exitoso!
+                </h2>
+
+                <p class="success-message">
+                    Tu cuenta ya fue registrada correctamente.
+                </p>
+
+                <p class="success-description">
+                    Tu cuenta ha sido creada. Ahora puedes iniciar sesión
+                    para acceder al Sistema de Monitoreo de Energía.
+                </p>
+
+                <a href="{% url 'login' %}?username={{ usuario_registrado|urlencode }}" class="btn-submit">
+                    Iniciar sesión
+                </a>
+
+            </div>
+
+            {% else %}
+
+
+
+            <h2 class="form-title">Crear cuenta</h2>
+
+            <p class="subtitulo">
                 Regístrate como propietario de la vivienda
             </p>
 
@@ -39,23 +79,15 @@
             </div>
             {% endif %}
 
-            {% if registro_completado %}
-            <div class="alert-success" role="status">
-                <svg viewBox="0 0 24 24">
-                    <path
-                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                </svg>
-                <span>{{ mensaje_exito }}</span>
-            </div>
-            <a href="{% url 'login' %}?username={{ usuario_registrado|urlencode }}" class="btn-submit">
-                Ir al inicio de sesión
-            </a>
-            {% else %}
             <form method="POST">
                 {% csrf_token %}
 
+                <!-- NOMBRE DE USUARIO -->
                 <div class="form-group">
-                    <label class="form-label" for="username">Nombre de usuario</label>
+                    <label class="form-label" for="username">
+                        Nombre de usuario
+                    </label>
+
                     <div class="input-container">
                         <input type="text" id="username" name="username" class="form-input"
                             placeholder="Ej: diego_hogar" value="{{ form.username|default:'' }}" autocomplete="username"
@@ -63,16 +95,24 @@
                     </div>
                 </div>
 
+                <!-- CORREO -->
                 <div class="form-group">
-                    <label class="form-label" for="email">Correo electrónico</label>
+                    <label class="form-label" for="email">
+                        Correo electrónico
+                    </label>
+
                     <div class="input-container">
                         <input type="email" id="email" name="email" class="form-input" placeholder="ejemplo@correo.com"
                             value="{{ form.email|default:'' }}" autocomplete="email" required>
                     </div>
                 </div>
 
+                <!-- CONFIRMAR CORREO -->
                 <div class="form-group">
-                    <label class="form-label" for="email2">Confirmar correo electrónico</label>
+                    <label class="form-label" for="email2">
+                        Confirmar correo electrónico
+                    </label>
+
                     <div class="input-container">
                         <input type="email" id="email2" name="email2" class="form-input"
                             placeholder="Repite tu correo electrónico" value="{{ form.email2|default:'' }}"
@@ -80,28 +120,39 @@
                     </div>
                 </div>
 
+                <!-- CONTRASEÑA -->
                 <div class="form-group">
-                    <label class="form-label" for="password">Contraseña</label>
+                    <label class="form-label" for="password">
+                        Contraseña
+                    </label>
+
                     <div class="input-container">
                         <input type="password" id="password" name="password" class="form-input"
                             placeholder="Mínimo 8 caracteres" autocomplete="new-password" minlength="8" required>
                     </div>
-                    <ul id="password-rules"
-                        style="list-style: none; margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted); display: grid; gap: 0.2rem;">
+
+                    <ul id="password-rules">
                         <li id="rule-len">• Mínimo 8 caracteres</li>
                         <li id="rule-upper">• Al menos una letra mayúscula</li>
                         <li id="rule-lower">• Al menos una letra minúscula</li>
                         <li id="rule-num">• Al menos un número</li>
-                        <li id="rule-special">• Al menos un carácter especial (@, #, $, !, etc.)</li>
+                        <li id="rule-special">
+                            • Al menos un carácter especial (@, #, $, !, etc.)
+                        </li>
                     </ul>
                 </div>
 
+                <!-- CONFIRMAR CONTRASEÑA -->
                 <div class="form-group">
-                    <label class="form-label" for="password2">Confirmar contraseña</label>
+                    <label class="form-label" for="password2">
+                        Confirmar contraseña
+                    </label>
+
                     <div class="input-container">
                         <input type="password" id="password2" name="password2" class="form-input"
                             placeholder="Repite tu contraseña" autocomplete="new-password" minlength="8" required>
                     </div>
+
                     <div class="form-options">
                         <label class="checkbox-label">
                             <input type="checkbox" id="toggle-passwords">
@@ -110,21 +161,29 @@
                     </div>
                 </div>
 
+                <!-- BOTÓN REGISTRARSE -->
                 <button type="submit" class="btn-submit">
                     Registrarse
                 </button>
+
             </form>
-            {% endif %}
 
             <p class="footer-text">
                 ¿Ya tenés una cuenta?
-                <a href="{% url 'login' %}" class="footer-link">Iniciá sesión aquí</a>
+                <a href="{% url 'login' %}" class="footer-link">
+                    Iniciá sesión aquí
+                </a>
             </p>
+
+            {% endif %}
 
         </div>
     </main>
 
+
     <script>
+
+
         const togglePasswords = document.getElementById('toggle-passwords');
         const password1 = document.getElementById('password');
         const password2 = document.getElementById('password2');
@@ -132,30 +191,64 @@
         if (togglePasswords && password1 && password2) {
             togglePasswords.addEventListener('change', function () {
                 const inputType = this.checked ? 'text' : 'password';
+
                 password1.type = inputType;
                 password2.type = inputType;
             });
         }
 
+        // Reglas de seguridad de contraseña
+
         const rules = [
-            { el: document.getElementById('rule-len'), test: (v) => v.length >= 8, text: 'Mínimo 8 caracteres' },
-            { el: document.getElementById('rule-upper'), test: (v) => /[A-Z]/.test(v), text: 'Al menos una letra mayúscula' },
-            { el: document.getElementById('rule-lower'), test: (v) => /[a-z]/.test(v), text: 'Al menos una letra minúscula' },
-            { el: document.getElementById('rule-num'), test: (v) => /\d/.test(v), text: 'Al menos un número' },
-            { el: document.getElementById('rule-special'), test: (v) => /[^A-Za-z0-9]/.test(v), text: 'Al menos un carácter especial (@, #, $, !, etc.)' },
+            {
+                el: document.getElementById('rule-len'),
+                test: (v) => v.length >= 8,
+                text: 'Mínimo 8 caracteres'
+            },
+            {
+                el: document.getElementById('rule-upper'),
+                test: (v) => /[A-Z]/.test(v),
+                text: 'Al menos una letra mayúscula'
+            },
+            {
+                el: document.getElementById('rule-lower'),
+                test: (v) => /[a-z]/.test(v),
+                text: 'Al menos una letra minúscula'
+            },
+            {
+                el: document.getElementById('rule-num'),
+                test: (v) => /\d/.test(v),
+                text: 'Al menos un número'
+            },
+            {
+                el: document.getElementById('rule-special'),
+                test: (v) => /[^A-Za-z0-9]/.test(v),
+                text: 'Al menos un carácter especial (@, #, $, !, etc.)'
+            }
         ];
 
         if (password1) {
             password1.addEventListener('input', function () {
+
                 const val = this.value;
+
                 rules.forEach((rule) => {
+
                     const ok = rule.test(val);
-                    rule.el.textContent = (ok ? '✓ ' : '• ') + rule.text;
-                    rule.el.style.color = val.length === 0 ? 'var(--text-muted)' : (ok ? '#16a34a' : '#b91c1c');
+
+                    rule.el.textContent =
+                        (ok ? '✓ ' : '• ') + rule.text;
+
+                    rule.el.style.color =
+                        val.length === 0
+                            ? 'var(--text-muted)'
+                            : (ok ? '#16a34a' : '#b91c1c');
+
                 });
             });
         }
     </script>
+
 </body>
 
 </html>

@@ -1,3 +1,7 @@
+/* ========================================
+   CONFIGURACIÓN GENERAL
+======================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -10,168 +14,607 @@ body {
     min-height: 100vh;
 }
 
+/* ========================================
+   CONTENEDOR PRINCIPAL
+======================================== */
+
 .registro-container {
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 25px 15px;
+    padding: 12px;
 }
 
+/* ========================================
+   TARJETA DE REGISTRO
+======================================== */
+
 .registro-card {
-    background: white;
+    background: #ffffff;
     width: 100%;
-    max-width: 460px;
-    padding: 35px;
-    border-radius: 15px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    max-width: 380px;
+    padding: 22px 25px;
+    border-radius: 12px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.07);
 }
+
+/* ========================================
+   LOGOTIPO
+======================================== */
 
 .logo {
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 14px;
 }
 
 .logo span {
-    font-size: 38px;
+    font-size: 30px;
 }
 
 .logo h1 {
     color: #147d50;
-    font-size: 27px;
+    font-size: 21px;
+    font-weight: 700;
 }
 
 .logo p {
-    color: #777;
-    font-size: 13px;
-    margin-top: 5px;
+    color: #777777;
+    font-size: 12px;
+    margin-top: 4px;
 }
+
+/* ========================================
+   TÍTULOS
+======================================== */
 
 h2 {
     text-align: center;
     color: #263238;
-    margin-bottom: 8px;
+    font-size: 19px;
+    margin-bottom: 5px;
 }
 
 .subtitulo {
     text-align: center;
-    color: #777;
-    font-size: 14px;
-    margin-bottom: 25px;
+    color: #777777;
+    font-size: 12px;
+    margin-bottom: 16px;
 }
 
+/* ========================================
+   CAMPOS DEL FORMULARIO
+======================================== */
+
 .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 11px;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 7px;
-    font-weight: bold;
-    color: #333;
-    font-size: 14px;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: #333333;
+    font-size: 12px;
 }
 
 .form-group input {
     width: 100%;
-    padding: 12px;
+    padding: 9px 10px;
     border: 1px solid #ccd3d8;
-    border-radius: 7px;
-    font-size: 14px;
+    border-radius: 6px;
+    font-size: 13px;
     outline: none;
+    transition: all 0.2s ease;
 }
 
 .form-group input:focus {
-    border-color: #16865b;
-    box-shadow: 0 0 0 2px rgba(22, 134, 91, 0.12);
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
 }
 
+/* ========================================
+   SEGURIDAD DE CONTRASEÑA
+======================================== */
+
 .password-strength {
-    height: 6px;
+    height: 5px;
     background: #e5e5e5;
     border-radius: 5px;
-    margin-top: 9px;
+    margin-top: 6px;
     overflow: hidden;
 }
 
 #strength-bar {
     height: 100%;
     width: 0;
-    background: #16865b;
-    transition: width 0.3s;
+    background: #2563eb;
+    transition: width 0.3s ease;
 }
 
 .form-group small {
     display: block;
-    margin-top: 6px;
-    color: #777;
-    font-size: 12px;
+    margin-top: 4px;
+    color: #777777;
+    font-size: 10px;
 }
+
+/* CONTRASEÑA CORRECTA */
 
 .correcto {
     color: #16865b !important;
 }
 
+/* CONTRASEÑA INCORRECTA */
+
 .incorrecto {
     color: #d32f2f !important;
 }
 
+/* ========================================
+   BOTÓN DE REGISTRO
+======================================== */
+
 .btn-registro {
+    display: block;
     width: 100%;
-    padding: 13px;
-    background: #16865b;
-    color: white;
+    padding: 10px;
+    background: #2563eb;
+    color: #ffffff;
     border: none;
-    border-radius: 7px;
-    font-size: 16px;
+    border-radius: 6px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    margin-top: 8px;
+    margin-top: 7px;
+    transition: background 0.2s ease;
 }
 
 .btn-registro:hover {
-    background: #106b47;
+    background: #1d4ed8;
 }
+
+.btn-registro:active {
+    background: #1e40af;
+}
+
+/* ========================================
+   ENLACE DE INICIO DE SESIÓN
+======================================== */
 
 .login-link {
     text-align: center;
-    margin-top: 22px;
-    font-size: 14px;
-    color: #555;
+    margin-top: 14px;
+    font-size: 12px;
+    color: #555555;
 }
 
 .login-link a {
-    color: #16865b;
+    color: #2563eb;
     font-weight: bold;
     text-decoration: none;
 }
 
-.footer {
-    text-align: center;
-    color: #999;
-    font-size: 12px;
-    margin-top: 25px;
+.login-link a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
 }
 
+/* ========================================
+   PIE DE PÁGINA
+======================================== */
+
+.footer {
+    text-align: center;
+    color: #999999;
+    font-size: 10px;
+    margin-top: 15px;
+}
+
+/* ========================================
+   MENSAJES
+======================================== */
+
 .mensaje {
-    padding: 11px;
+    padding: 9px;
     border-radius: 6px;
-    margin-bottom: 15px;
-    font-size: 13px;
+    margin-bottom: 12px;
+    font-size: 12px;
 }
 
 .mensaje.error {
     background: #ffebee;
     color: #b71c1c;
+    border: 1px solid #ffcdd2;
 }
 
 .mensaje.success {
     background: #e8f5e9;
     color: #1b5e20;
+    border: 1px solid #c8e6c9;
 }
 
+/* ========================================
+   DISEÑO RESPONSIVE
+======================================== */
+
 @media (max-width: 480px) {
+    .registro-container {
+        padding: 10px;
+    }
+
     .registro-card {
-        padding: 25px 20px;
+        max-width: 100%;
+        padding: 20px 18px;
+    }
+
+    .logo h1 {
+        font-size: 19px;
+    }
+}
+
+/* ========================================
+   CONFIGURACIÓN GENERAL
+======================================== */
+
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-dark: #1e40af;
+
+    --bg-main: #eef2f5;
+    --card-bg: #ffffff;
+
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+
+    --border-color: #dbe2ea;
+
+    --radius: 10px;
+
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ========================================
+   CUERPO
+======================================== */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 12px;
+    background: var(--bg-main);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text-main);
+    line-height: 1.5;
+}
+
+/* ========================================
+   CONTENEDOR
+======================================== */
+
+.login-wrapper {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+}
+
+.login-card {
+    width: 100%;
+    background: var(--card-bg);
+    padding: 28px 30px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+}
+
+/* ========================================
+   IDENTIDAD VISUAL
+======================================== */
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0d9488, #0369a1);
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.brand-icon svg {
+    width: 27px;
+    height: 27px;
+    fill: white;
+}
+
+.brand-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.brand-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+/* ========================================
+   TÍTULOS
+======================================== */
+
+.form-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+}
+
+.subtitulo {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 17px;
+}
+
+/* ========================================
+   ALERTAS
+======================================== */
+
+.alert-error,
+.alert-success {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.alert-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.alert-success {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.alert-error svg,
+.alert-success svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* ========================================
+   FORMULARIO
+======================================== */
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 5px;
+}
+
+.input-container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.form-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    font-size: 13px;
+    color: var(--text-main);
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.form-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.form-input::placeholder {
+    color: #94a3b8;
+}
+
+/* ========================================
+   REGLAS DE CONTRASEÑA
+======================================== */
+
+#password-rules {
+    list-style: none;
+    margin-top: 6px;
+    font-size: 10px !important;
+    display: grid;
+    gap: 2px;
+}
+
+#password-rules li {
+    line-height: 1.4;
+}
+
+/* ========================================
+   OPCIONES DE FORMULARIO
+======================================== */
+
+.form-options {
+    margin-top: 7px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+/* ========================================
+   BOTÓN DE REGISTRO
+======================================== */
+
+.btn-submit {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    margin-top: 10px;
+
+    background: var(--primary);
+    color: #ffffff;
+
+    border: none;
+    border-radius: 7px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-submit:hover {
+    background: var(--primary-hover);
+}
+
+.btn-submit:active {
+    background: var(--primary-dark);
+}
+
+/* ========================================
+   PIE DEL FORMULARIO
+======================================== */
+
+.footer-text {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.footer-link {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.footer-link:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+/* ========================================
+   PANTALLA DE REGISTRO EXITOSO
+======================================== */
+
+.registro-exitoso {
+    text-align: center;
+    padding: 15px 0 10px;
+}
+
+.success-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 16px;
+    background: #dcfce7;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.success-icon svg {
+    width: 38px;
+    height: 38px;
+    fill: #16a34a;
+}
+
+.success-title {
+    color: #166534;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.success-message {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.success-description {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 12px;
+        align-items: flex-start;
+    }
+
+    .login-card {
+        padding: 22px 18px;
+    }
+
+    .brand-title {
+        font-size: 17px;
+    }
+
+    .form-title {
+        font-size: 19px;
     }
 }

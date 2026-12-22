@@ -1,97 +1,136 @@
-from django.shortcuts import render, redirect
-# Create your views here.
+
 import re
-from django.contrib import messages
-from django.contrib.auth import authenticate, login
+from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 
 
-
 def registro(request):
+
+    # Mostrar confirmación después de crear la cuenta
+    if request.method == "GET":
+
+        registro_completado = request.session.pop(
+            "registro_completado", False
+        )
+
+        usuario_registrado = request.session.pop(
+            "usuario_registrado", ""
+        )
+
+        return render(request, "registro.html", {
+            "registro_completado": registro_completado,
+            "usuario_registrado": usuario_registrado,
+        })
+
     if request.method == "POST":
+
+        # Obtener datos del formulario HTML
         username = request.POST.get("username", "").strip()
-        correo = request.POST.get("correo", "").strip().lower()
-        confirmar_correo = request.POST.get("confirmar_correo", "").strip().lower()
+        correo = request.POST.get("email", "").strip().lower()
+        confirmar_correo = request.POST.get("email2", "").strip().lower()
         password = request.POST.get("password", "")
-        confirmar = request.POST.get("confirmar_password", "")
+        confirmar = request.POST.get("password2", "")
 
-        errores = {}
-        contexto = {
-            "username": username,
-            "correo": correo,
-            "confirmar_correo": confirmar_correo,
-            "errores": errores,
-        }
+        errores = []
 
-        # CA-02 y CA-03: campos obligatorios y usuario único
+        # CA-01: nombre de usuario obligatorio y único
         if not username:
-            errores["username"] = "El nombre de usuario es obligatorio."
+            errores.append("El nombre de usuario es obligatorio.")
+
         elif User.objects.filter(username__iexact=username).exists():
-            errores["username"] = "Este nombre de usuario ya está registrado."
+            errores.append("Este nombre de usuario ya está registrado.")
 
-        # CA-01 y CA-02: correo obligatorio, único y confirmación
+        # CA-02: validar correo electrónico
         if not correo:
-            errores["correo"] = "El correo electrónico es obligatorio."
+            errores.append("El correo electrónico es obligatorio.")
+
         elif not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", correo):
-            errores["correo"] = "Ingresa un correo electrónico válido."
+            errores.append("Ingresa un correo electrónico válido.")
+
         elif User.objects.filter(email__iexact=correo).exists():
-            errores["correo"] = "Este correo ya está registrado."
+            errores.append("Este correo electrónico ya está registrado.")
 
+        # CA-03: confirmar correo
         if not confirmar_correo:
-            errores["confirmar_correo"] = "Debes confirmar tu correo electrónico."
-        elif correo and correo != confirmar_correo:
-            errores["confirmar_correo"] = "Los correos electrónicos no coinciden."
+            errores.append("Debes confirmar tu correo electrónico.")
 
-        # CA-06: requisitos de contraseña
+        elif correo != confirmar_correo:
+            errores.append("Los correos electrónicos no coinciden.")
+
+        # CA-04: validar contraseña
         if not password:
-            errores["password"] = "La contraseña es obligatoria."
+            errores.append("La contraseña es obligatoria.")
+
         else:
-            faltantes = []
             if len(password) < 8:
-                faltantes.append("mínimo 8 caracteres")
+                errores.append("La contraseña debe tener al menos 8 caracteres.")
+
             if not re.search(r"[A-Z]", password):
-                faltantes.append("una mayúscula")
+                errores.append("Debe contener al menos una letra mayúscula.")
+
             if not re.search(r"[a-z]", password):
-                faltantes.append("una minúscula")
+                errores.append("Debe contener al menos una letra minúscula.")
+
             if not re.search(r"\d", password):
-                faltantes.append("un número")
+                errores.append("Debe contener al menos un número.")
+
             if not re.search(r"[^A-Za-z0-9]", password):
-                faltantes.append("un carácter especial")
-            if faltantes:
-                errores["password"] = "La contraseña debe incluir: " + ", ".join(faltantes) + "."
+                errores.append("Debe contener al menos un carácter especial.")
 
-        # CA-05: confirmación de contraseña
+        # CA-05: confirmar contraseña
         if not confirmar:
-            errores["confirmar_password"] = "Debes confirmar la contraseña."
-        elif password and password != confirmar:
-            errores["confirmar_password"] = "Ambas contraseñas deben coincidir."
+            errores.append("Debes confirmar tu contraseña.")
 
+        elif password != confirmar:
+            errores.append("Las contraseñas no coinciden.")
+
+        # Si existen errores, volver al formulario
         if errores:
+
+            contexto = {
+                "error": " ".join(errores),
+                "form": {
+                    "username": username,
+                    "email": correo,
+                    "email2": confirmar_correo,
+                }
+            }
+
             return render(request, "registro.html", contexto)
 
-        # CA-04: create_user cifra la contraseña con hash automáticamente
-        User.objects.create_user(
+        # CA-06: crear usuario y cifrar contraseña automáticamente
+        usuario = User.objects.create_user(
             username=username,
             email=correo,
             password=password,
         )
 
-        messages.success(
-            request,
-            "Tu cuenta fue creada correctamente. Ya puedes iniciar sesión.",
-        )
-        return redirect("login")
+        # Guardar confirmación temporal en la sesión
+        request.session["registro_completado"] = True
+        request.session["usuario_registrado"] = usuario.username
 
-    return render(request, "registro.html")
-
-
+        # Redirigir al registro para mostrar la confirmación
+        return redirect("registro")
 def login_view(request):
+
     if request.method == "POST":
+
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
-        user = authenticate(request, username=username, password=password)
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
         if user is not None:
             login(request, user)
-            return redirect("registro")
-        messages.error(request, "Usuario o contraseña incorrectos.")
+            return redirect("dashboard")
+
+        messages.error(
+            request,
+            "Usuario o contraseña incorrectos."
+        )
+
     return render(request, "login.html")
