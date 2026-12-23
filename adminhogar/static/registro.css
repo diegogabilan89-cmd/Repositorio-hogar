@@ -1,177 +1,240 @@
-* {
-    margin: 0;
-    padding: 0;
+:root {
+    --fondo: #e8eef2;
+    --tarjeta: #ffffff;
+    --texto: #16262e;
+    --text-muted: #5f6f78;
+    --borde: #c5d1d8;
+    --primario: #0b6470;
+    --primario-oscuro: #084b54;
+    --energia: #ffc533;
+    --ok: #15803d;
+    --error: #b91c1c;
+}
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #eef2f5;
-    min-height: 100vh;
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, Arial, sans-serif;
+    line-height: 1.5;
 }
 
-.registro-container {
+/* Centrado sin recortes: el contenido puede crecer y hacer scroll */
+.login-wrapper {
     min-height: 100vh;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 25px 15px;
+    padding: 32px 16px;
 }
 
-.registro-card {
-    background: white;
+.login-card {
     width: 100%;
     max-width: 460px;
-    padding: 35px;
-    border-radius: 15px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    margin: auto;
+    background: var(--tarjeta);
+    border-radius: 14px;
+    border-top: 6px solid var(--energia);
+    padding: 32px;
+    box-shadow: 0 12px 32px rgba(22, 38, 46, .12);
 }
 
-.logo {
+/* Identidad */
+.brand {
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 24px;
 }
 
-.logo span {
-    font-size: 38px;
+.brand-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--primario);
 }
 
-.logo h1 {
-    color: #147d50;
-    font-size: 27px;
+/* Los SVG sin tamaño ocupan todo el ancho: hay que fijarlo */
+.brand-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: var(--energia);
 }
 
-.logo p {
-    color: #777;
-    font-size: 13px;
-    margin-top: 5px;
+.brand-title {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.25;
 }
 
-h2 {
+.brand-subtitle,
+.subtitulo {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: .9rem;
+}
+
+.form-title {
+    margin: 0;
+    font-size: 1.15rem;
     text-align: center;
-    color: #263238;
-    margin-bottom: 8px;
 }
 
 .subtitulo {
     text-align: center;
-    color: #777;
-    font-size: 14px;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
+/* Formulario */
 .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
-.form-group label {
+.form-label {
     display: block;
-    margin-bottom: 7px;
-    font-weight: bold;
-    color: #333;
-    font-size: 14px;
+    margin-bottom: 6px;
+    font-size: .9rem;
+    font-weight: 600;
 }
 
-.form-group input {
+.form-input {
+    width: 100%;
+    padding: 11px 12px;
+    font: inherit;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.form-input:focus {
+    outline: 3px solid rgba(11, 100, 112, .25);
+    border-color: var(--primario);
+}
+
+small {
+    display: block;
+    margin-top: 4px;
+    font-size: .82rem;
+}
+
+small.success-message {
+    color: var(--ok);
+}
+
+small.error-message {
+    color: var(--error);
+}
+
+#password-rules {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: .82rem;
+    color: var(--text-muted);
+}
+
+.form-options {
+    margin-top: 10px;
+    font-size: .88rem;
+}
+
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.btn-submit {
+    display: block;
     width: 100%;
     padding: 12px;
-    border: 1px solid #ccd3d8;
-    border-radius: 7px;
-    font-size: 14px;
-    outline: none;
-}
-
-.form-group input:focus {
-    border-color: #16865b;
-    box-shadow: 0 0 0 2px rgba(22, 134, 91, 0.12);
-}
-
-.password-strength {
-    height: 6px;
-    background: #e5e5e5;
-    border-radius: 5px;
-    margin-top: 9px;
-    overflow: hidden;
-}
-
-#strength-bar {
-    height: 100%;
-    width: 0;
-    background: #16865b;
-    transition: width 0.3s;
-}
-
-.form-group small {
-    display: block;
-    margin-top: 6px;
-    color: #777;
-    font-size: 12px;
-}
-
-.correcto {
-    color: #16865b !important;
-}
-
-.incorrecto {
-    color: #d32f2f !important;
-}
-
-.btn-registro {
-    width: 100%;
-    padding: 13px;
-    background: #16865b;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 8px;
-}
-
-.btn-registro:hover {
-    background: #106b47;
-}
-
-.login-link {
+    border: 0;
+    border-radius: 8px;
+    background: var(--primario);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
     text-align: center;
-    margin-top: 22px;
-    font-size: 14px;
-    color: #555;
-}
-
-.login-link a {
-    color: #16865b;
-    font-weight: bold;
     text-decoration: none;
+    cursor: pointer;
 }
 
-.footer {
+.btn-submit:hover {
+    background: var(--primario-oscuro);
+}
+
+.btn-submit:focus-visible {
+    outline: 3px solid var(--energia);
+    outline-offset: 2px;
+}
+
+.footer-text {
     text-align: center;
-    color: #999;
-    font-size: 12px;
-    margin-top: 25px;
+    font-size: .9rem;
+    margin: 18px 0 0;
 }
 
-.mensaje {
-    padding: 11px;
-    border-radius: 6px;
-    margin-bottom: 15px;
-    font-size: 13px;
+.footer-link {
+    color: var(--primario);
+    font-weight: 600;
 }
 
-.mensaje.error {
-    background: #ffebee;
-    color: #b71c1c;
+/* Errores */
+.alert-error {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid #f3b4b4;
+    border-radius: 8px;
+    background: #fdecec;
+    color: var(--error);
+    font-size: .88rem;
 }
 
-.mensaje.success {
-    background: #e8f5e9;
-    color: #1b5e20;
+.alert-error svg {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.alert-error ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+/* Registro exitoso */
+.registro-exitoso {
+    text-align: center;
+}
+
+.success-icon svg {
+    width: 64px;
+    height: 64px;
+    fill: var(--ok);
+}
+
+.success-title {
+    margin: 8px 0;
+}
+
+.success-description {
+    color: var(--text-muted);
+    margin-bottom: 20px;
 }
 
 @media (max-width: 480px) {
-    .registro-card {
-        padding: 25px 20px;
+    .login-wrapper {
+        padding: 12px;
+    }
+
+    .login-card {
+        padding: 22px 18px;
     }
 }
