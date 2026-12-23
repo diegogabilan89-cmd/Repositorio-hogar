@@ -1,12 +1,23 @@
 
 import re
+
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login, logout
+from django.contrib import messages
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.http import JsonResponse
 
+
+# ==========================================================
+# REGISTRO DE USUARIOS
+# ==========================================================
 
 def registro(request):
 
-    # Mostrar confirmación después de crear la cuenta
+    # Si se accede mediante GET, mostrar el formulario.
     if request.method == "GET":
 
         registro_completado = request.session.pop(
@@ -20,97 +31,262 @@ def registro(request):
         return render(request, "registro.html", {
             "registro_completado": registro_completado,
             "usuario_registrado": usuario_registrado,
+            "form": {},
         })
 
+    # Procesar el formulario.
     if request.method == "POST":
 
-        # Obtener datos del formulario HTML
         username = request.POST.get("username", "").strip()
         correo = request.POST.get("email", "").strip().lower()
         confirmar_correo = request.POST.get("email2", "").strip().lower()
+
         password = request.POST.get("password", "")
-        confirmar = request.POST.get("password2", "")
+        confirmar_password = request.POST.get("password2", "")
 
-        errores = []
+        errores_campos = {}
 
-        # CA-01: nombre de usuario obligatorio y único
+        # --------------------------------------------------
+        # VALIDAR NOMBRE DE USUARIO
+        # --------------------------------------------------
+
         if not username:
-            errores.append("El nombre de usuario es obligatorio.")
+            errores_campos["username"] = (
+                "El nombre de usuario es obligatorio."
+            )
+
+        elif len(username) > 150:
+            errores_campos["username"] = (
+                "El nombre de usuario no puede superar los 150 caracteres."
+            )
 
         elif User.objects.filter(username__iexact=username).exists():
-            errores.append("Este nombre de usuario ya está registrado.")
+            errores_campos["username"] = (
+                "Este nombre de usuario ya está registrado. Elegí otro."
+            )
 
-        # CA-02: validar correo electrónico
+        # --------------------------------------------------
+        # VALIDAR CORREO ELECTRÓNICO
+        # --------------------------------------------------
+
         if not correo:
-            errores.append("El correo electrónico es obligatorio.")
 
-        elif not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", correo):
-            errores.append("Ingresa un correo electrónico válido.")
-
-        elif User.objects.filter(email__iexact=correo).exists():
-            errores.append("Este correo electrónico ya está registrado.")
-
-        # CA-03: confirmar correo
-        if not confirmar_correo:
-            errores.append("Debes confirmar tu correo electrónico.")
-
-        elif correo != confirmar_correo:
-            errores.append("Los correos electrónicos no coinciden.")
-
-        # CA-04: validar contraseña
-        if not password:
-            errores.append("La contraseña es obligatoria.")
+            errores_campos["email"] = (
+                "El correo electrónico es obligatorio."
+            )
 
         else:
+
+            try:
+                validate_email(correo)
+
+            except ValidationError:
+                errores_campos["email"] = (
+                    "Ingresá un correo electrónico válido."
+                )
+
+            else:
+
+                # Evitar correos duplicados, sin importar mayúsculas
+                # o minúsculas.
+                if User.objects.filter(email__iexact=correo).exists():
+
+                    errores_campos["email"] = (
+                        "Este correo electrónico ya está registrado. "
+                        "Utilizá otro."
+                    )
+
+        # --------------------------------------------------
+        # CONFIRMAR CORREO ELECTRÓNICO
+        # --------------------------------------------------
+
+        if not confirmar_correo:
+
+            errores_campos["email2"] = (
+                "Debés confirmar tu correo electrónico."
+            )
+
+        elif correo != confirmar_correo:
+
+            errores_campos["email2"] = (
+                "Los correos electrónicos no coinciden."
+            )
+
+        # --------------------------------------------------
+        # VALIDAR CONTRASEÑA
+        # --------------------------------------------------
+
+        if not password:
+
+            errores_campos["password"] = (
+                "La contraseña es obligatoria."
+            )
+
+        else:
+
             if len(password) < 8:
-                errores.append("La contraseña debe tener al menos 8 caracteres.")
+                errores_campos["password"] = (
+                    "La contraseña debe tener al menos 8 caracteres."
+                )
 
-            if not re.search(r"[A-Z]", password):
-                errores.append("Debe contener al menos una letra mayúscula.")
+            elif not re.search(r"[A-Z]", password):
+                errores_campos["password"] = (
+                    "La contraseña debe contener al menos una mayúscula."
+                )
 
-            if not re.search(r"[a-z]", password):
-                errores.append("Debe contener al menos una letra minúscula.")
+            elif not re.search(r"[a-z]", password):
+                errores_campos["password"] = (
+                    "La contraseña debe contener al menos una minúscula."
+                )
 
-            if not re.search(r"\d", password):
-                errores.append("Debe contener al menos un número.")
+            elif not re.search(r"\d", password):
+                errores_campos["password"] = (
+                    "La contraseña debe contener al menos un número."
+                )
 
-            if not re.search(r"[^A-Za-z0-9]", password):
-                errores.append("Debe contener al menos un carácter especial.")
+            elif not re.search(r"[^A-Za-z0-9]", password):
+                errores_campos["password"] = (
+                    "La contraseña debe contener al menos un carácter especial."
+                )
 
-        # CA-05: confirmar contraseña
-        if not confirmar:
-            errores.append("Debes confirmar tu contraseña.")
+        # --------------------------------------------------
+        # CONFIRMAR CONTRASEÑA
+        # --------------------------------------------------
 
-        elif password != confirmar:
-            errores.append("Las contraseñas no coinciden.")
+        if not confirmar_password:
 
-        # Si existen errores, volver al formulario
-        if errores:
+            errores_campos["password2"] = (
+                "Debés confirmar tu contraseña."
+            )
 
-            contexto = {
-                "error": " ".join(errores),
+        elif password != confirmar_password:
+
+            errores_campos["password2"] = (
+                "Las contraseñas no coinciden."
+            )
+
+        # --------------------------------------------------
+        # SI HAY ERRORES, VOLVER AL FORMULARIO
+        # --------------------------------------------------
+
+        if errores_campos:
+
+            return render(request, "registro.html", {
+                "error": "Revisá los campos indicados.",
+                "errores_campos": errores_campos,
                 "form": {
                     "username": username,
                     "email": correo,
                     "email2": confirmar_correo,
-                }
-            }
+                },
+            })
 
-            return render(request, "registro.html", contexto)
+        # --------------------------------------------------
+        # CREAR USUARIO
+        # --------------------------------------------------
 
-        # CA-06: crear usuario y cifrar contraseña automáticamente
-        usuario = User.objects.create_user(
-            username=username,
-            email=correo,
-            password=password,
-        )
+        try:
 
-        # Guardar confirmación temporal en la sesión
+            with transaction.atomic():
+
+                # Segunda comprobación antes de crear la cuenta.
+                if User.objects.filter(
+                    email__iexact=correo
+                ).exists():
+
+                    raise ValueError(
+                        "Este correo electrónico ya está registrado."
+                    )
+
+                if User.objects.filter(
+                    username__iexact=username
+                ).exists():
+
+                    raise ValueError(
+                        "Este nombre de usuario ya está registrado."
+                    )
+
+                usuario = User.objects.create_user(
+                    username=username,
+                    email=correo,
+                    password=password
+                )
+
+        except ValueError as e:
+
+            return render(request, "registro.html", {
+                "error": str(e),
+                "errores_campos": {
+                    "registro": str(e)
+                },
+                "form": {
+                    "username": username,
+                    "email": correo,
+                    "email2": confirmar_correo,
+                },
+            })
+
+        except IntegrityError:
+
+            return render(request, "registro.html", {
+                "error": (
+                    "No se pudo completar el registro. "
+                    "El usuario o correo podría estar registrado."
+                ),
+                "errores_campos": {
+                    "registro": (
+                        "Verificá el nombre de usuario y el correo electrónico."
+                    )
+                },
+                "form": {
+                    "username": username,
+                    "email": correo,
+                    "email2": confirmar_correo,
+                },
+            })
+
+        # --------------------------------------------------
+        # REGISTRO EXITOSO
+        # --------------------------------------------------
+
         request.session["registro_completado"] = True
         request.session["usuario_registrado"] = usuario.username
 
-        # Redirigir al registro para mostrar la confirmación
         return redirect("registro")
+
+
+# ==========================================================
+# VERIFICAR DISPONIBILIDAD DEL NOMBRE DE USUARIO
+# ==========================================================
+
+def verificar_usuario(request):
+
+    username = request.GET.get("username", "").strip()
+
+    if not username:
+
+        return JsonResponse({
+            "disponible": False,
+            "mensaje": ""
+        })
+
+    if User.objects.filter(username__iexact=username).exists():
+
+        return JsonResponse({
+            "disponible": False,
+            "mensaje": "Este nombre de usuario ya está registrado."
+        })
+
+    return JsonResponse({
+        "disponible": True,
+        "mensaje": "Nombre de usuario disponible."
+    })
+
+
+# ==========================================================
+# INICIAR SESIÓN
+# ==========================================================
+
 def login_view(request):
 
     if request.method == "POST":
@@ -118,19 +294,51 @@ def login_view(request):
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
 
-        user = authenticate(
+        usuario = authenticate(
             request,
             username=username,
             password=password
         )
 
-        if user is not None:
-            login(request, user)
+        if usuario is not None:
+
+            login(request, usuario)
+
             return redirect("dashboard")
 
-        messages.error(
-            request,
-            "Usuario o contraseña incorrectos."
-        )
+        else:
+
+            messages.error(
+                request,
+                "Nombre de usuario o contraseña incorrectos."
+            )
 
     return render(request, "login.html")
+
+
+
+def logout_view(request):
+
+    logout(request)
+
+    return redirect("login")
+def verificar_correo(request):
+
+    correo = request.GET.get("email", "").strip().lower()
+
+    if not correo:
+        return JsonResponse({
+            "disponible": False,
+            "mensaje": ""
+        })
+
+    if User.objects.filter(email__iexact=correo).exists():
+        return JsonResponse({
+            "disponible": False,
+            "mensaje": "Este correo electrónico ya está registrado. Utilizá otro."
+        })
+
+    return JsonResponse({
+        "disponible": True,
+        "mensaje": "Correo electrónico disponible."
+    })
