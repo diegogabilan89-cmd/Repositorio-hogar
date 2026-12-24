@@ -50,3 +50,27 @@ class RegistroTests(TestCase):
             reverse("verificar_correo"), {"email": "prueba@correo.com"}
         )
         self.assertFalse(respuesta.json()["disponible"])
+
+    def test_ca01_no_registra_usuario_repetido(self):
+        User.objects.create_user("usuario_prueba", "a@correo.com", "Segura#123")
+        self.client.post(reverse("registro"), self.datos())
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_ca01_usuario_obligatorio(self):
+        self.client.post(reverse("registro"), self.datos(username=""))
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_ca02_correo_invalido(self):
+        self.client.post(
+            reverse("registro"), self.datos(email="abc", email2="abc")
+        )
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_ca02_no_registra_correo_repetido(self):
+        User.objects.create_user("otro", "prueba@correo.com", "Segura#123")
+        self.client.post(reverse("registro"), self.datos())
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_ca05_passwords_distintas(self):
+        self.client.post(reverse("registro"), self.datos(password2="Otra#1234"))
+        self.assertEqual(User.objects.count(), 0)
