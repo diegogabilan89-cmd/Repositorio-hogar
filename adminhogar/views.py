@@ -9,7 +9,19 @@ from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
-
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import SetPasswordForm
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
+from django.http import HttpResponse
+from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.html import format_html
+from django.utils.http import (
+    url_has_allowed_host_and_scheme,
+    urlsafe_base64_decode,
+    urlsafe_base64_encode,
+)
 
 # ==========================================================
 # REGISTRO DE USUARIOS
@@ -209,7 +221,8 @@ def registro(request):
                 usuario = User.objects.create_user(
                     username=username,
                     email=correo,
-                    password=password
+                    password=password,
+                    is_active=False,
                 )
 
         except ValueError as e:
@@ -283,37 +296,8 @@ def verificar_usuario(request):
     })
 
 
-# ==========================================================
-# INICIAR SESIÓN
-# ==========================================================
 
-def login_view(request):
 
-    if request.method == "POST":
-
-        username = request.POST.get("username", "").strip()
-        password = request.POST.get("password", "")
-
-        usuario = authenticate(
-            request,
-            username=username,
-            password=password
-        )
-
-        if usuario is not None:
-
-            login(request, usuario)
-
-            return redirect("dashboard")
-
-        else:
-
-            messages.error(
-                request,
-                "Nombre de usuario o contraseña incorrectos."
-            )
-
-    return render(request, "login.html")
 
 
 
@@ -341,4 +325,204 @@ def verificar_correo(request):
     return JsonResponse({
         "disponible": True,
         "mensaje": "Correo electrónico disponible."
+    })
+
+def login_view(request):
+    siguiente = request.POST.get("next") or request.GET.get("next", "")
+    contexto = {
+        "next": siguiente,
+        "saved_username": request.COOKIES.get("usuario_recordado")
+        or request.GET.get("username", ""),
+    }
+
+    if request.method == "POST":
+        dato = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        cuenta = (
+            User.objects.filter(username__iexact=dato).first()
+            or User.objects.filter(email__iexact=dato).first()
+        )
+
+        # Si la cuenta existe, la clave coincide y aún no está activada -> mostrar botón en login.html
+        if cuenta and cuenta.check_password(password) and not cuenta.is_active:
+            uidb64 = urlsafe_base64_encode(force_bytes(cuenta.pk))
+            token = default_token_generator.make_token(cuenta)
+            url_activacion = reverse(
+                "activar_cuenta",
+                kwargs={"uidb64": uidb64, "token": token},
+            )
+            contexto["error"] = "Tu cuenta aún no ha sido activada. Actívala primero con el botón de abajo."
+            contexto["url_activacion"] = url_activacion
+            contexto["saved_username"] = dato
+            return render(request, "login.html", contexto)
+
+        auth_username = cuenta.username if cuenta else dato
+        usuario = authenticate(request, username=auth_username, password=password)
+
+        if usuario is not None:
+            login(request, usuario)
+            if not url_has_allowed_host_and_scheme(
+                    siguiente, allowed_hosts={request.get_host()},
+                    require_https=request.is_secure()):
+                siguiente = "dashboard"
+            respuesta = redirect(siguiente)
+            if request.POST.get("recordar_usuario"):
+                respuesta.set_cookie("usuario_recordado", dato,
+                                     max_age=2592000, httponly=True,
+                                     samesite="Lax")
+            else:
+                respuesta.delete_cookie("usuario_recordado")
+            return respuesta
+
+        contexto["error"] = "Usuario o contraseña incorrectos."
+        contexto["saved_username"] = dato
+
+    return render(request, "login.html", contexto)
+
+
+@login_required(login_url="login")
+def dashboard_view(request):
+    return HttpResponse(format_html(
+        '<h1>Bienvenido, {}</h1><a href="{}">Cerrar sesión</a>',
+        request.user.username, reverse("logout")))
+
+
+
+def recuperar_password_view(request):
+
+    contexto = {}
+
+    if request.method == "POST":
+
+        # SEGUNDA ETAPA: guardar nueva contraseña
+        if request.POST.get("cambiar_password") == "1":
+
+            usuario_id = request.session.get("recuperacion_usuario_id")
+
+            usuario = User.objects.filter(
+                pk=usuario_id,
+                is_active=True
+            ).first()
+
+            if not usuario:
+                request.session.pop("recuperacion_usuario_id", None)
+                contexto["error"] = "La sesión de recuperación expiró. Volvé a ingresar tu correo."
+                return render(request, "recuperar_password.html", contexto)
+
+            password = request.POST.get("password", "")
+            confirmar = request.POST.get("password2", "")
+
+            errores = {}
+
+            if not password:
+                errores["password"] = "La nueva contraseña es obligatoria."
+            elif len(password) < 8:
+                errores["password"] = "Debe tener al menos 8 caracteres."
+            elif not re.search(r"[A-Z]", password):
+                errores["password"] = "Debe contener una mayúscula."
+            elif not re.search(r"[a-z]", password):
+                errores["password"] = "Debe contener una minúscula."
+            elif not re.search(r"\d", password):
+                errores["password"] = "Debe contener un número."
+            elif not re.search(r"[^A-Za-z0-9]", password):
+                errores["password"] = "Debe contener un carácter especial."
+
+            if not confirmar:
+                errores["password2"] = "Debés confirmar la contraseña."
+            elif password != confirmar:
+                errores["password2"] = "Las contraseñas no coinciden."
+
+            if errores:
+                contexto = {
+                    "mostrar_formulario": True,
+                    "errores_campos": errores,
+                }
+                return render(request, "recuperar_password.html", contexto)
+
+            usuario.set_password(password)
+            usuario.save()
+
+            request.session.pop("recuperacion_usuario_id", None)
+
+            messages.success(
+                request,
+                "Tu contraseña fue actualizada correctamente. Ya podés iniciar sesión."
+            )
+
+            return redirect("login")
+
+        # PRIMERA ETAPA: validar correo electrónico
+
+        correo = request.POST.get("email", "").strip().lower()
+
+        usuario = User.objects.filter(
+            email__iexact=correo,
+            is_active=True
+        ).first()
+
+        if not correo:
+            contexto["error"] = "Ingresá tu correo electrónico."
+
+        elif not usuario:
+            contexto["error"] = "No encontramos una cuenta asociada a ese correo."
+
+        else:
+            request.session["recuperacion_usuario_id"] = usuario.pk
+
+            contexto = {
+                "mostrar_formulario": True,
+                "correo": correo,
+            }
+
+    return render(request, "recuperar_password.html", contexto)
+
+
+def reset_password_confirmar_view(request, uidb64, token):
+    return redirect("recuperar_password")
+
+
+def reset_password_confirmar_view(request, uidb64, token):
+    try:
+        usuario = User.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
+    except (ValueError, OverflowError, User.DoesNotExist):
+        usuario = None
+
+    valido = usuario is not None and default_token_generator.check_token(usuario, token)
+    formulario = None
+    if valido:
+        formulario = SetPasswordForm(usuario, request.POST or None)
+        if request.method == "POST" and formulario.is_valid():
+            nueva = formulario.cleaned_data["new_password1"]
+            reglas = [r".{8,}", r"[A-Z]", r"[a-z]", r"\d", r"[^A-Za-z0-9]"]
+            if all(re.search(regla, nueva) for regla in reglas):
+                formulario.save()
+                return redirect("login")
+            formulario.add_error(
+                "new_password1",
+                "Usá 8 caracteres o más, con mayúscula, minúscula, número y símbolo.")
+
+    return render(request, "reset_password_confirmar.html",
+                  {"valido": valido, "form": formulario})
+
+
+def activar_cuenta_view(request, uidb64, token):
+    try:
+        uid = urlsafe_base64_decode(uidb64).decode()
+        usuario = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        usuario = None
+
+    if usuario is not None and default_token_generator.check_token(usuario, token):
+        if not usuario.is_active:
+            usuario.is_active = True
+            usuario.save(update_fields=["is_active"])
+        return render(request, "activacion_resultado.html", {
+            "exito": True,
+            "mensaje": "Tu cuenta fue activada correctamente. Ya podés iniciar sesión.",
+        })
+
+    return render(request, "activacion_resultado.html", {
+        "exito": False,
+        "mensaje": "El enlace de activación es inválido o ya expiró.",
     })
