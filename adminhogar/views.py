@@ -390,29 +390,21 @@ def dashboard_view(request):
 
 
 def recuperar_password_view(request):
-
     contexto = {}
 
     if request.method == "POST":
-
         # SEGUNDA ETAPA: guardar nueva contraseña
         if request.POST.get("cambiar_password") == "1":
-
             usuario_id = request.session.get("recuperacion_usuario_id")
-
-            usuario = User.objects.filter(
-                pk=usuario_id,
-                is_active=True
-            ).first()
+            usuario = User.objects.filter(pk=usuario_id, is_active=True).first()
 
             if not usuario:
                 request.session.pop("recuperacion_usuario_id", None)
-                contexto["error"] = "La sesión de recuperación expiró. Volvé a ingresar tu correo."
+                contexto["error"] = "La sesión de recuperación expiró. Volvé a verificar tus datos."
                 return render(request, "recuperar_password.html", contexto)
 
             password = request.POST.get("password", "")
             confirmar = request.POST.get("password2", "")
-
             errores = {}
 
             if not password:
@@ -434,49 +426,48 @@ def recuperar_password_view(request):
                 errores["password2"] = "Las contraseñas no coinciden."
 
             if errores:
-                contexto = {
+                return render(request, "recuperar_password.html", {
                     "mostrar_formulario": True,
+                    "usuario_encontrado": usuario.username,
+                    "correo": usuario.email,
                     "errores_campos": errores,
-                }
-                return render(request, "recuperar_password.html", contexto)
+                })
 
             usuario.set_password(password)
             usuario.save()
-
             request.session.pop("recuperacion_usuario_id", None)
 
             messages.success(
                 request,
                 "Tu contraseña fue actualizada correctamente. Ya podés iniciar sesión."
             )
-
             return redirect("login")
 
-        # PRIMERA ETAPA: validar correo electrónico
-
+        # PRIMERA ETAPA: verificar usuario y correo asociado
+        username = request.POST.get("username", "").strip()
         correo = request.POST.get("email", "").strip().lower()
 
-        usuario = User.objects.filter(
-            email__iexact=correo,
-            is_active=True
-        ).first()
+        if not username or not correo:
+            contexto["error"] = "Ingresá tu nombre de usuario y correo electrónico."
+            return render(request, "recuperar_password.html", contexto)
 
-        if not correo:
-            contexto["error"] = "Ingresá tu correo electrónico."
+        usuario = User.objects.filter(username__iexact=username).first()
 
-        elif not usuario:
-            contexto["error"] = "No encontramos una cuenta asociada a ese correo."
-
+        if not usuario:
+            contexto["error"] = "No encontramos una cuenta con ese nombre de usuario."
+        elif usuario.email.lower() != correo:
+            contexto["error"] = "El correo ingresado no coincide con el asociado a esa cuenta."
+        elif not usuario.is_active:
+            contexto["error"] = "Tu cuenta todavía no está activada. Actívala primero desde el inicio de sesión."
         else:
             request.session["recuperacion_usuario_id"] = usuario.pk
-
             contexto = {
                 "mostrar_formulario": True,
-                "correo": correo,
+                "usuario_encontrado": usuario.username,
+                "correo": usuario.email,
             }
 
     return render(request, "recuperar_password.html", contexto)
-
 
 def reset_password_confirmar_view(request, uidb64, token):
     return redirect("recuperar_password")
