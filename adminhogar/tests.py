@@ -30,3 +30,16 @@ class RegistroTests(TestCase):
         )
 
         self.assertEqual(User.objects.count(), 1)
+def test_ca02_no_registra_correo_repetido(self):
+    User.objects.create_user(
+        "otro",
+        "prueba@correo.com",
+        "Segura#123"
+    )
+
+    self.client.post(
+        reverse("registro"),
+        self.datos()
+    )
+
+    self.assertEqual(User.objects.count(), 1)
