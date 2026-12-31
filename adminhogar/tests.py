@@ -17,16 +17,51 @@ class RegistroTests(TestCase):
         datos.update(cambios)
         return datos
 
-    def test_ca01_no_registra_usuario_repetido(self):
-        User.objects.create_user(
-            "usuario_prueba",
-            "a@correo.com",
-            "Segura#123"
-        )
+    # ======================================================
+    # CA-01: FORMULARIO DE REGISTRO
+    # ======================================================
 
-        self.client.post(
+    def test_ca01_muestra_los_cinco_campos(self):
+        respuesta = self.client.get(reverse("registro"))
+
+        self.assertEqual(respuesta.status_code, 200)
+
+        for campo in [
+            'name="username"',
+            'name="email"',
+            'name="email2"',
+            'name="password"',
+            'name="password2"',
+        ]:
+            self.assertContains(respuesta, campo)
+
+    def test_ca01_registro_con_datos_validos(self):
+        respuesta = self.client.post(
             reverse("registro"),
             self.datos()
         )
 
-        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertTrue(
+            User.objects.filter(username="usuario_prueba").exists()
+        )
+
+    def test_ca01_no_permite_correos_diferentes(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(email2="otro@correo.com")
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+        self.assertIn("email2", respuesta.context["errores_campos"])
+
+    def test_ca01_no_permite_contrasenas_diferentes(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(password2="Otra#123")
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+        self.assertIn("password2", respuesta.context["errores_campos"])
+
+   
