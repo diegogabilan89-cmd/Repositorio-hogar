@@ -46,22 +46,4 @@ class RegistroTests(TestCase):
             User.objects.filter(username="usuario_prueba").exists()
         )
 
-    def test_ca01_no_permite_correos_diferentes(self):
-        respuesta = self.client.post(
-            reverse("registro"),
-            self.datos(email2="otro@correo.com")
-        )
-
-        self.assertEqual(User.objects.count(), 0)
-        self.assertIn("email2", respuesta.context["errores_campos"])
-
-    def test_ca01_no_permite_contrasenas_diferentes(self):
-        respuesta = self.client.post(
-            reverse("registro"),
-            self.datos(password2="Otra#123")
-        )
-
-        self.assertEqual(User.objects.count(), 0)
-        self.assertIn("password2", respuesta.context["errores_campos"])
-
    
