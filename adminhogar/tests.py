@@ -113,3 +113,12 @@ class RegistroTests(TestCase):
 
         # Comprobar que Django reconoce la contraseña original
         self.assertTrue(usuario.check_password("Segura#123"))
+       # CA-05: Confirmación de contraseña
+    def test_ca05_no_permite_contrasenas_diferentes(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(password2="Otra#12345")
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+        self.assertIn("password2", respuesta.context["errores_campos"])
