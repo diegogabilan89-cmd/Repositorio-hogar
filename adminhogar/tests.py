@@ -68,3 +68,27 @@ def test_ca02_no_registra_correo_repetido(self):
 
         self.assertEqual(User.objects.count(), 0)
         self.assertIn("email", respuesta.context["errores_campos"])
+def test_ca02_no_permite_campos_obligatorios_vacios(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            {
+                "username": "",
+                "email": "",
+                "email2": "",
+                "password": "",
+                "password2": "",
+            }
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+
+        errores = respuesta.context["errores_campos"]
+
+        for campo in [
+            "username",
+            "email",
+            "email2",
+            "password",
+            "password2",
+        ]:
+            self.assertIn(campo, errores)
