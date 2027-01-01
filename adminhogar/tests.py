@@ -35,3 +35,81 @@ class RegistroTests(TestCase):
         )
 
         self.assertEqual(User.objects.count(), 0)
+
+            # CA-02: Validación de datos
+
+    def test_ca02_no_permite_correo_repetido(self):
+        User.objects.create_user(
+            username="otro_usuario",
+            email="prueba@correo.com",
+            password="Segura#123"
+        )
+
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+
+        self.assertEqual(User.objects.count(), 1)
+        self.assertIn("email", respuesta.context["errores_campos"])
+
+    def test_ca02_no_permite_campos_vacios(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(
+                username="",
+                email="",
+                email2="",
+                password="",
+                password2=""
+            )
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+        self.assertTrue(respuesta.context["errores_campos"])
+
+    def test_ca02_no_permite_correo_invalido(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(
+                email="correo_invalido",
+                email2="correo_invalido"
+            )
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+        self.assertIn("email", respuesta.context["errores_campos"])    # CA-03: Registro único (RN-01)
+   
+    def test_ca03_no_permite_usuario_repetido(self):
+        User.objects.create_user(
+            username="usuario_prueba",
+            email="existente@correo.com",
+            password="Segura#123"
+        )
+
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+
+        self.assertEqual(User.objects.count(), 1)
+        self.assertIn("username", respuesta.context["errores_campos"])
+
+            # CA-04: Protección de contraseña
+    def test_ca04_guarda_contrasena_con_hash(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+
+        # Comprobar que el usuario fue registrado
+        self.assertEqual(User.objects.count(), 1)
+
+        # Recuperar el usuario
+        usuario = User.objects.get(username="usuario_prueba")
+
+        # Comprobar que no se almacena en texto plano
+        self.assertNotEqual(usuario.password, "Segura#123")
+
+        # Comprobar que Django reconoce la contraseña original
+        self.assertTrue(usuario.check_password("Segura#123"))
