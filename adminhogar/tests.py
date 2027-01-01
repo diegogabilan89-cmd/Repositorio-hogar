@@ -35,5 +35,3 @@ class RegistroTests(TestCase):
         )
 
         self.assertEqual(User.objects.count(), 0)
-
-     
