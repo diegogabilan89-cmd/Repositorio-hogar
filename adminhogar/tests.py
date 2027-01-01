@@ -93,3 +93,26 @@ class RegistroTests(TestCase):
 
         usuario = User.objects.get(username="usuario_prueba")
         self.assertTrue(usuario.check_password("Segura#123"))
+    def test_ca03_no_permite_nombre_usuario_repetido(self):
+        # Crear un usuario que ya existe
+        User.objects.create_user(
+            username="usuario_prueba",
+            email="existente@correo.com",
+            password="Segura#123"
+        )
+
+        # Intentar registrar otro usuario con el mismo nombre
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(
+                username="usuario_prueba",
+                email="nuevo@correo.com",
+                email2="nuevo@correo.com"
+            )
+        )
+
+        
+        self.assertEqual(User.objects.count(), 1)
+
+        
+        self.assertIn("username", respuesta.context["errores_campos"])
