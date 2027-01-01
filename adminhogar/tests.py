@@ -1,4 +1,3 @@
-
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -30,7 +29,7 @@ class RegistroTests(TestCase):
         self.assertContains(respuesta, 'name="password2"')
 
     def test_ca01_campos_obligatorios(self):
-        respuesta = self.client.post(reverse("registro"), {})
+        self.client.post(reverse("registro"), {})
 
         self.assertEqual(User.objects.count(), 0)
 
@@ -77,3 +76,20 @@ class RegistroTests(TestCase):
 
         self.assertEqual(User.objects.count(), 0)
         self.assertIn("email", respuesta.context["errores_campos"])
+
+    # CA-03: Registro único (RN-01)
+
+    def test_ca03_no_permite_usuario_repetido(self):
+        User.objects.create_user(
+            username="usuario_prueba",
+            email="existente@correo.com",
+            password="Segura#123"
+        )
+
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+
+        self.assertEqual(User.objects.count(), 1)
+        self.assertIn("username", respuesta.context["errores_campos"])
