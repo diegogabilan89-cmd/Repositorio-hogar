@@ -1,3 +1,4 @@
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -16,12 +17,11 @@ class RegistroTests(TestCase):
         datos.update(cambios)
         return datos
 
-    # CA-01: Formulario de registro
-
     def test_ca01_formulario_muestra_campos(self):
         respuesta = self.client.get(reverse("registro"))
 
         self.assertEqual(respuesta.status_code, 200)
+
         self.assertContains(respuesta, 'name="username"')
         self.assertContains(respuesta, 'name="email"')
         self.assertContains(respuesta, 'name="email2"')
@@ -29,11 +29,14 @@ class RegistroTests(TestCase):
         self.assertContains(respuesta, 'name="password2"')
 
     def test_ca01_campos_obligatorios(self):
-        self.client.post(reverse("registro"), {})
+        respuesta = self.client.post(
+            reverse("registro"),
+            {}
+        )
 
         self.assertEqual(User.objects.count(), 0)
 
-    # CA-02: Validación de datos
+            # CA-02: Validación de datos
 
     def test_ca02_no_permite_correo_repetido(self):
         User.objects.create_user(
@@ -75,10 +78,8 @@ class RegistroTests(TestCase):
         )
 
         self.assertEqual(User.objects.count(), 0)
-        self.assertIn("email", respuesta.context["errores_campos"])
-
-    # CA-03: Registro único (RN-01)
-
+        self.assertIn("email", respuesta.context["errores_campos"])    # CA-03: Registro único (RN-01)
+   
     def test_ca03_no_permite_usuario_repetido(self):
         User.objects.create_user(
             username="usuario_prueba",
@@ -93,3 +94,22 @@ class RegistroTests(TestCase):
 
         self.assertEqual(User.objects.count(), 1)
         self.assertIn("username", respuesta.context["errores_campos"])
+
+            # CA-04: Protección de contraseña
+    def test_ca04_guarda_contrasena_con_hash(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+
+        # Comprobar que el usuario fue registrado
+        self.assertEqual(User.objects.count(), 1)
+
+        # Recuperar el usuario
+        usuario = User.objects.get(username="usuario_prueba")
+
+        # Comprobar que no se almacena en texto plano
+        self.assertNotEqual(usuario.password, "Segura#123")
+
+        # Comprobar que Django reconoce la contraseña original
+        self.assertTrue(usuario.check_password("Segura#123"))
