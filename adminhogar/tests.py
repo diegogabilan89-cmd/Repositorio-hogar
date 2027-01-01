@@ -122,3 +122,47 @@ class RegistroTests(TestCase):
 
         self.assertEqual(User.objects.count(), 0)
         self.assertIn("password2", respuesta.context["errores_campos"])
+            # CA-06: Requisito de contraseña
+
+    def test_ca06_password_menos_de_8_caracteres(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(password="Abc#123", password2="Abc#123")
+        )
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_ca06_password_sin_mayuscula(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(password="segura#123", password2="segura#123")
+        )
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_ca06_password_sin_minuscula(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(password="SEGURA#123", password2="SEGURA#123")
+        )
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_ca06_password_sin_numero(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(password="Segura#abc", password2="Segura#abc")
+        )
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_ca06_password_sin_caracter_especial(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(password="Segura123", password2="Segura123")
+        )
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_ca06_password_segura_permite_registro(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+        usuario = User.objects.get(username="usuario_prueba")
+        self.assertTrue(usuario.check_password("Segura#123"))
