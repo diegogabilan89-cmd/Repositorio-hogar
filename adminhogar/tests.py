@@ -43,3 +43,28 @@ def test_ca02_no_registra_correo_repetido(self):
     )
 
     self.assertEqual(User.objects.count(), 1)
+
+    def test_ca02_no_permite_correo_repetido(self):
+        User.objects.create_user(
+            username="otro",
+            email="prueba@correo.com",
+            password="Segura#123"
+        )
+
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+
+        self.assertEqual(User.objects.count(), 1)
+        self.assertIn("email", respuesta.context["errores_campos"])
+
+
+    def test_ca02_no_permite_correo_invalido(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(email="correo_invalido", email2="correo_invalido")
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+        self.assertIn("email", respuesta.context["errores_campos"])
