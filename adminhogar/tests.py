@@ -46,4 +46,4 @@ class RegistroTests(TestCase):
             User.objects.filter(username="usuario_prueba").exists()
         )
 
-   
+    
