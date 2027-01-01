@@ -93,3 +93,21 @@ class RegistroTests(TestCase):
 
         usuario = User.objects.get(username="usuario_prueba")
         self.assertTrue(usuario.check_password("Segura#123"))
+    def test_ca04_guarda_contrasena(self):
+        # Registrar un usuario
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos()
+        )
+
+        # Verificar que el registro fue exitoso
+        self.assertEqual(User.objects.count(), 1)
+
+        # Recuperar el usuario registrado
+        usuario = User.objects.get(username="usuario_prueba")
+
+        # Verificar que la contraseña no esté guardada en texto plano
+        self.assertNotEqual(usuario.password, "Segura#123")
+
+        # Verificar que Django pueda comprobar la contraseña
+        self.assertTrue(usuario.check_password("Segura#123"))
