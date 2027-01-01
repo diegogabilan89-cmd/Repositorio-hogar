@@ -17,11 +17,12 @@ class RegistroTests(TestCase):
         datos.update(cambios)
         return datos
 
+    # CA-01: Formulario de registro
+
     def test_ca01_formulario_muestra_campos(self):
         respuesta = self.client.get(reverse("registro"))
 
         self.assertEqual(respuesta.status_code, 200)
-
         self.assertContains(respuesta, 'name="username"')
         self.assertContains(respuesta, 'name="email"')
         self.assertContains(respuesta, 'name="email2"')
@@ -29,9 +30,50 @@ class RegistroTests(TestCase):
         self.assertContains(respuesta, 'name="password2"')
 
     def test_ca01_campos_obligatorios(self):
+        respuesta = self.client.post(reverse("registro"), {})
+
+        self.assertEqual(User.objects.count(), 0)
+
+    # CA-02: Validación de datos
+
+    def test_ca02_no_permite_correo_repetido(self):
+        User.objects.create_user(
+            username="otro_usuario",
+            email="prueba@correo.com",
+            password="Segura#123"
+        )
+
         respuesta = self.client.post(
             reverse("registro"),
-            {}
+            self.datos()
+        )
+
+        self.assertEqual(User.objects.count(), 1)
+        self.assertIn("email", respuesta.context["errores_campos"])
+
+    def test_ca02_no_permite_campos_vacios(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(
+                username="",
+                email="",
+                email2="",
+                password="",
+                password2=""
+            )
         )
 
         self.assertEqual(User.objects.count(), 0)
+        self.assertTrue(respuesta.context["errores_campos"])
+
+    def test_ca02_no_permite_correo_invalido(self):
+        respuesta = self.client.post(
+            reverse("registro"),
+            self.datos(
+                email="correo_invalido",
+                email2="correo_invalido"
+            )
+        )
+
+        self.assertEqual(User.objects.count(), 0)
+        self.assertIn("email", respuesta.context["errores_campos"])
