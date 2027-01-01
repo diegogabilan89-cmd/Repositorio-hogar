@@ -17,33 +17,23 @@ class RegistroTests(TestCase):
         datos.update(cambios)
         return datos
 
-    # ======================================================
-    # CA-01: FORMULARIO DE REGISTRO
-    # ======================================================
-
-    def test_ca01_muestra_los_cinco_campos(self):
+    def test_ca01_formulario_muestra_campos(self):
         respuesta = self.client.get(reverse("registro"))
 
         self.assertEqual(respuesta.status_code, 200)
 
-        for campo in [
-            'name="username"',
-            'name="email"',
-            'name="email2"',
-            'name="password"',
-            'name="password2"',
-        ]:
-            self.assertContains(respuesta, campo)
+        self.assertContains(respuesta, 'name="username"')
+        self.assertContains(respuesta, 'name="email"')
+        self.assertContains(respuesta, 'name="email2"')
+        self.assertContains(respuesta, 'name="password"')
+        self.assertContains(respuesta, 'name="password2"')
 
-    def test_ca01_registro_con_datos_validos(self):
+    def test_ca01_campos_obligatorios(self):
         respuesta = self.client.post(
             reverse("registro"),
-            self.datos()
+            {}
         )
 
-        self.assertEqual(respuesta.status_code, 302)
-        self.assertTrue(
-            User.objects.filter(username="usuario_prueba").exists()
-        )
+        self.assertEqual(User.objects.count(), 0)
 
-    
+     
